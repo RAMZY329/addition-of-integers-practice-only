@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Addition of Integers System</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --panel: #1e293b;
+        --accent: #22c55e;
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      header {
+        padding: 16px 24px;
+        background: var(--panel);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      h1 {
+        margin: 0;
+        font-size: 24px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      button {
+        appearance: none;
+        border: 0;
+        background: var(--accent);
+        color: var(--bg);
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        overflow: hidden;
+      }
+      iframe {
+        flex: 1;
+        border: 0;
+        background: var(--bg);
+      }
+      .placeholder {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        color: var(--muted);
+      }
+          .topic {
+        flex: 1;
+        padding: 24px;
+        max-width: 800px;
+        margin: 0 auto;
+        font-size: 18px;
+        line-height: 1.6;
+      }
+      .topic h2 {
+        margin-top: 0;
+        font-size: 28px;
+        color: var(--accent);
+      }
+      .topic ul {
+        padding-left: 24px;
+      }
+      .topic li {
+        margin-bottom: 8px;
+      }
+          .practice {
+        flex: 1;
+        padding: 24px;
+        max-width: 800px;
+        margin: 0 auto;
+        font-size: 18px;
+        line-height: 1.6;
+      }
+      .practice input {
+        font-size: 18px;
+        padding: 8px 12px;
+        margin-right: 8px;
+        border-radius: 6px;
+        border: 1px solid #334155;
+        background: #0b1222;
+        color: var(--text);
+      }
+      .practice button {
+        background: var(--accent);
+        color: var(--bg);
+        border: 0;
+        padding: 8px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        margin-top: 12px;
+      }
+      .practice #practice-feedback {
+        margin-left: 12px;
+        font-weight: 600;
+      }
+      
+      .watermark {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        color: rgba(255, 255, 255, 0.2);
+        font-size: 16px;
+        font-weight: bold;
+        pointer-events: none;
+        user-select: none;
+        z-index: 1000;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Addition of Integers System</h1>
+        <p style="margin: 4px 0 0 0; color: var(--muted); font-size: 14px;">by Ramel A. Lecera</p>
+      </div>
+      <nav id="program-list">
+        <button id="topic-btn">Topic</button>
+        <button id="practice-btn">Practice</button>
+        <!-- Buttons injected by JS -->
+      </nav>
+    </header>
+    <main id="content">
+      <div class="placeholder">Select a program to start</div>
+    </main>
+
+    <div class="watermark">Sumimao National High School</div>
+    
+    <script>
+      // List of programs relative to this hub
+      const programs = [];
+
+      const listEl = document.getElementById("program-list");
+      const contentEl = document.getElementById("content");
+      const topicBtn = document.getElementById("topic-btn");
+      const practiceBtn = document.getElementById("practice-btn");
+      let practiceScore = 0;
+      const practiceHtml = `
+        <div class="practice">
+          <h2>Practice: Addition of Integers</h2>
+          <div id="timer" style="font-size: 1.5em; font-weight: bold; margin: 10px 0; color: #2c3e50;">
+            Time Left: <span id="time">05:00</span>
+          </div>
+          <div id="practice-content">
+            <p id="practice-problem"></p>
+            <input id="practice-answer" type="number" placeholder="Your answer" />
+            <button id="practice-submit">Submit</button>
+            <span id="practice-feedback"></span>
+            <p>Score: <span id="practice-score">0</span></p>
+            <button id="practice-show-example">Show Example</button>
+            <div id="practice-example" style="display:none;margin-top:12px;"></div>
+          </div>
+          <div id="final-score" style="display: none; text-align: center; margin-top: 20px;">
+            <h2>Time's Up!</h2>
+            <p>Your final score is: <span id="final-score-value" style="font-size: 1.5em; font-weight: bold;">0</span></p>
+            <button id="try-again" style="margin-top: 10px; padding: 8px 16px; font-size: 1em;">Try Again</button>
+          </div>
+        </div>
+      `;
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+      function generatePracticeProblem() {
+        const a = randInt(-20, 20);
+        const b = randInt(-20, 20);
+        const sum = a + b;
+        const fmt = (n) => (n < 0 ? `(${n})` : n);
+        const text = `${fmt(a)} + ${fmt(b)} = ?`;
+        return { text, sum, a, b };
+      }
+      let countdown;
+      let timeLeft = 5 * 60; // 5 minutes in seconds
+      
+      function startTimer() {
+        clearInterval(countdown);
+        timeLeft = 5 * 60;
+        updateTimerDisplay();
+        document.getElementById('practice-content').style.display = 'block';
+        document.getElementById('final-score').style.display = 'none';
+        
+        countdown = setInterval(() => {
+          timeLeft--;
+          updateTimerDisplay();
+          
+          if (timeLeft <= 0) {
+            clearInterval(countdown);
+            endPractice();
+          }
+        }, 1000);
+      }
+      
+      function updateTimerDisplay() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        document.getElementById('time').textContent = 
+          `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }
+      
+      function endPractice() {
+        const finalScore = practiceScore;
+        document.getElementById('final-score-value').textContent = finalScore;
+        document.getElementById('practice-content').style.display = 'none';
+        document.getElementById('final-score').style.display = 'block';
+        
+        // Disable input and submit button
+        document.getElementById('practice-answer').disabled = true;
+        document.getElementById('practice-submit').disabled = true;
+      }
+      
+      function loadPractice() {
+        // First set the HTML content
+        contentEl.innerHTML = practiceHtml;
+        
+        // Then get all the elements
+        const probEl = document.getElementById('practice-problem');
+        const answerEl = document.getElementById('practice-answer');
+        const submitBtn = document.getElementById('practice-submit');
+        const feedbackEl = document.getElementById('practice-feedback');
+        const scoreEl = document.getElementById('practice-score');
+        const exampleBtn = document.getElementById('practice-show-example');
+        const exampleDiv = document.getElementById('practice-example');
+        const tryAgainBtn = document.getElementById('try-again');
+        
+        // Reset score and start new timer
+        practiceScore = 0;
+        scoreEl.textContent = '0';
+        answerEl.disabled = false;
+        submitBtn.disabled = false;
+        
+        // Add event listeners
+        tryAgainBtn.addEventListener('click', loadPractice);
+        
+        // Initialize audio
+        const correctAudio = new Audio('./Drag and Drop Folder/Correct Answer Effect.mp3');
+        const wrongAudio = new Audio('./Wrong.mp3');
+        
+        // Set up the first problem
+        let current = generatePracticeProblem();
+        probEl.textContent = current.text;
+        
+        // Start the timer after everything is set up
+        startTimer();
+        const nextProblem = () => {
+          current = generatePracticeProblem();
+          probEl.textContent = current.text;
+          answerEl.value = '';
+          feedbackEl.textContent = ''; // Clear any previous feedback
+          answerEl.focus(); // Focus the input for the next answer
+        };
+submitBtn.addEventListener('click', () => {
+          const val = parseInt(answerEl.value, 10);
+          if (isNaN(val)) {
+            feedbackEl.textContent = 'Enter a number.';
+            return;
+          }
+          exampleDiv.style.display = 'none';
+          if (val === current.sum) {
+            feedbackEl.textContent = 'Correct!';
+            practiceScore += 1;
+            scoreEl.textContent = practiceScore;
+            correctAudio.currentTime = 0;
+            correctAudio.play().catch(() => {});
+          } else {
+            feedbackEl.textContent = `Incorrect. Correct answer was ${current.sum}`;
+            wrongAudio.currentTime = 0;
+            wrongAudio.play().catch(() => {});
+          }
+          nextProblem();
+        });
+        const generateExample = () => {
+          const sameSign = (current.a >= 0 && current.b >= 0) || (current.a < 0 && current.b < 0);
+          const fmt = (n) => (n < 0 ? `(${n})` : n);
+          function pickNum(negative) {
+            let n;
+            do {
+              n = randInt(1, 20);
+            } while (n === Math.abs(current.a) || n === Math.abs(current.b));
+            return negative ? -n : n;
+          }
+          const exA = pickNum(current.a < 0);
+          const exB = pickNum(current.b < 0);
+          const exSum = exA + exB;
+          const rule = sameSign
+            ? 'Rule: Same signs – add absolute values and keep the sign.'
+            : 'Rule: Different signs – subtract smaller absolute value from larger and keep the sign of the larger absolute value.';
+          exampleDiv.innerHTML = `<em>Example:</em> ${fmt(exA)} + ${fmt(exB)} = ${exSum}<br/>${rule}`;
+        };
+        exampleBtn.addEventListener('click', () => {
+          if (exampleDiv.style.display === 'none') {
+            generateExample();
+            exampleDiv.style.display = 'block';
+          } else {
+            exampleDiv.style.display = 'none';
+          }
+        });
+      }
+      practiceBtn.addEventListener('click', loadPractice);
+
+      const topicHtml = `
+        <div class="topic">
+          <h2>Addition of Integers</h2>
+          <p><strong>Rules for adding integers:</strong></p>
+          <ul>
+            <li><b>Same signs:</b> Add absolute values; keep the sign.<br>Examples: 7 + 5 = 12 &nbsp;&nbsp;|&nbsp;&nbsp; (-3) + (-8) = -11</li>
+            <li><b>Different signs:</b> Subtract smaller absolute value from larger; keep the sign of the larger absolute value.<br>Examples: 9 + (-4) = 5 &nbsp;&nbsp;|&nbsp;&nbsp; (-10) + 3 = -7</li>
+            <li><b>Adding zero:</b> Any integer plus 0 equals the integer itself.</li>
+          </ul>
+          <p>Visualize a number line: move right for positive values, left for negatives.</p>
+        </div>
+      `;
+
+      function loadTopic() {
+        contentEl.innerHTML = topicHtml;
+      }
+
+      topicBtn.addEventListener("click", loadTopic);
+
+      function loadProgram(prog) {
+        // Clear current content
+        contentEl.innerHTML = "";
+        const frame = document.createElement("iframe");
+        frame.src = prog.path;
+        frame.title = prog.name;
+        contentEl.appendChild(frame);
+      }
+
+      programs.forEach((prog) => {
+        const btn = document.createElement("button");
+        btn.textContent = prog.name;
+        btn.addEventListener("click", () => loadProgram(prog));
+        listEl.appendChild(btn);
+      });
+    </script>
+  </body>
+</html>
